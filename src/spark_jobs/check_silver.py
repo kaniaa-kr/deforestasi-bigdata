@@ -49,4 +49,20 @@ df.groupBy("source").agg(
 ).show()
 df.groupBy("source", "confidence").count().orderBy("source", "confidence").show()
 
+(
+    df.groupBy(F.date_format("dt", "yyyy-MM").alias("bulan"))
+    .agg(F.count("*").alias("baris"), F.countDistinct("dt").alias("hari"))
+    .withColumn("rata_per_hari", F.round(F.col("baris") / F.col("hari")))
+    .orderBy("bulan")
+    .show(20, truncate=False)
+)
+
+print("10 hari dengan titik api paling sedikit:")
+df.groupBy("dt", "source").count().orderBy("count").show(10, truncate=False)
+
+print("Sebaran type di SP:")
+df.filter(F.col("source") == "VIIRS_NOAA20_SP").groupBy("type").count().orderBy(
+    "type"
+).show()
+
 print("SKEMA & PEMBACAAN OK")
