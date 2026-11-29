@@ -65,4 +65,9 @@ df.filter(F.col("source") == "VIIRS_NOAA20_SP").groupBy("type").count().orderBy(
     "type"
 ).show()
 
+print("Harian 15 Okt - sekarang:")
+df.filter(F.col("dt") >= "2026-10-15").groupBy("dt", "source").count().orderBy(
+    "dt"
+).show(50, truncate=False)
+
 print("SKEMA & PEMBACAAN OK")
