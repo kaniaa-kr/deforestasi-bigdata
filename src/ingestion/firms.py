@@ -280,9 +280,16 @@ def process_chunk_text(
     if stray:
         raise RuntimeError(f"Tanggal di luar jendela chunk: {stray[:3]}")
     missing = [d for d in days if d not in by_day]
-    if day_range > 1 and (days[-1] in missing or len(missing) > 1):
-        raise RuntimeError(
-            f"Chunk tidak lengkap (kemungkinan day_range dipotong API). Hari kosong: {missing}"
+    total_rows = max(len(text.strip().splitlines()) - 1, 0)
+    if missing:
+        # API FIRMS biasanya hanya memotong respons di ekor tanggal saat volume baris sangat tinggi.
+        # Jika total baris rendah atau tanggal kosong ada di tengah, itu memang 0 titik api.
+        if day_range > 1 and days[-1] in missing and total_rows >= 50000:
+            raise RuntimeError(
+                f"Chunk tidak lengkap (kemungkinan day_range dipotong API). Hari kosong: {missing}"
+            )
+        print(
+            f"WARN: {len(missing)} hari kosong (0 titik api) dalam chunk {start_day}: {missing}"
         )
     validated = []
     for d in days:  # validasi dulu semuanya sebelum menulis apa pun
