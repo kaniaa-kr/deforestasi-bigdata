@@ -166,8 +166,11 @@ tbl = tbl.withColumn("persen", F.round(col("n_titik") * 100.0 / F.lit(total), 2)
          .orderBy("type")
 print("=== TABEL TYPE DALAM KONSESI (SP) ===")
 tbl.show()
-tbl.coalesce(1).write.mode("overwrite").option("header", True) \
-   .csv(s3("ref/qc/type_in_concession"))
+if total > 0:
+    tbl.coalesce(1).write.mode("overwrite").option("header", True) \
+       .csv(s3("ref/qc/type_in_concession"))
+else:
+    print("Tidak ada data SP pada rentang ini, tabel type TIDAK ditimpa.")
 
 # 6) Saring non-vegetasi: buang SP dengan type != 0 (NRT tetap, type-nya kosong)
 veg = joined.filter((col("source") == "NRT") | (col("type") == 0))
