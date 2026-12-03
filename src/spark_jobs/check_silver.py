@@ -70,4 +70,12 @@ df.filter(F.col("dt") >= "2026-10-15").groupBy("dt", "source").count().orderBy(
     "dt"
 ).show(50, truncate=False)
 
+print("Per tahun:")
+(
+    df.groupBy(F.year("dt").alias("tahun"))
+    .agg(F.count("*").alias("baris"), F.countDistinct("dt").alias("hari"))
+    .orderBy("tahun")
+    .show(20, truncate=False)
+)
+
 print("SKEMA & PEMBACAAN OK")
