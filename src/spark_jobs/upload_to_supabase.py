@@ -18,16 +18,12 @@ def main():
 
     bucket = os.environ.get("S3_BUCKET", "deforestasi-lake")
 
-    # Kredensial Supabase PostgreSQL dari .env
-    db_host = os.environ.get(
-        "SUPABASE_DB_HOST", "aws-1-ap-northeast-1.pooler.supabase.com"
-    )
+    # Kredensial Supabase PostgreSQL wajib dibaca dari environment (.env)
+    db_host = os.environ["SUPABASE_DB_HOST"]
     db_port = os.environ.get("SUPABASE_DB_PORT", "5432")
     db_name = os.environ.get("SUPABASE_DB_NAME", "postgres")
-    db_user = os.environ.get(
-        "SUPABASE_ETL_USER", "etl_writer.vamnvrybbnzmvbyoqvuk"
-    )
-    db_pass = os.environ.get("SUPABASE_ETL_PASSWORD", "badakjawa")
+    db_user = os.environ["SUPABASE_ETL_USER"]
+    db_pass = os.environ["SUPABASE_ETL_PASSWORD"]
 
     jdbc_url = f"jdbc:postgresql://{db_host}:{db_port}/{db_name}?sslmode=require"
     properties = {
@@ -45,7 +41,7 @@ def main():
     df_rank.write.jdbc(
         url=jdbc_url, table="concession_rankings", mode="overwrite", properties=properties
     )
-    print("✅ Berhasil mengunggah concession_rankings ke Supabase!")
+    print("Berhasil mengunggah concession_rankings ke Supabase!")
 
     # 2. Upload Hansen Lag Analysis ke Supabase
     print("=== READING HANSEN LAG ANALYSIS FROM MINIO ===")
@@ -56,7 +52,7 @@ def main():
     df_lag.write.jdbc(
         url=jdbc_url, table="hansen_lag_analysis", mode="overwrite", properties=properties
     )
-    print("✅ Berhasil mengunggah hansen_lag_analysis ke Supabase!")
+    print("Berhasil mengunggah hansen_lag_analysis ke Supabase!")
 
     spark.stop()
 
